@@ -1,0 +1,112 @@
+<!-- src/app/home/home.page.html -->
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Registro de Estudiantes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()" color="danger">
+        <ion-icon name="log-out"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Botón para crear nuevo registro -->
+  <div style="text-align: center; margin: 20px 0;">
+    <ion-button (click)="showCreateForm()" color="medium" fill="outline" style="width: 80%; max-width: 400px; font-weight: bold; font-size: 1.1rem; height: 50px; border-radius: 8px;">
+      + CREAR REGISTRO
+    </ion-button>
+  </div>
+
+  <!-- Formulario de creación/edición como fila de tabla -->
+  <ion-card *ngIf="showForm" style="margin: 20px auto; max-width: 800px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
+    <ion-card-header>
+      <ion-card-title style="background-color: #7b5ed8; color: white; padding: 16px; text-align: center; font-size: 1.4rem; font-weight: bold;">
+        {{ editingId ? 'Editar Registro' : 'Nuevo Registro' }}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 1.1rem; color: #333;">
+          <thead>
+            <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+              <th style="padding: 12px; text-align: left;">Nombre</th>
+              <th style="padding: 12px; text-align: left;">Años</th>
+              <th style="padding: 12px; text-align: left;">Dirección</th>
+              <th style="padding: 12px; text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 12px;">
+                <ion-item lines="none" style="border-radius: 8px; --border-color: #cccccc; --border-width: 1px; --border-style: solid; height: 50px;">
+                  <ion-input [(ngModel)]="newStudent.name" type="text" placeholder="Ej: Dylan" style="--padding-start: 12px; --padding-end: 12px; --placeholder-color: #888; font-size: 1.1rem;"></ion-input>
+                </ion-item>
+              </td>
+              <td style="padding: 12px;">
+                <ion-item lines="none" style="border-radius: 8px; --border-color: #cccccc; --border-width: 1px; --border-style: solid; height: 50px;">
+                  <ion-input [(ngModel)]="newStudent.phone" type="number" placeholder="Ej: 20" style="--padding-start: 12px; --padding-end: 12px; --placeholder-color: #888; font-size: 1.1rem;"></ion-input>
+                </ion-item>
+              </td>
+              <td style="padding: 12px;">
+                <ion-item lines="none" style="border-radius: 8px; --border-color: #cccccc; --border-width: 1px; --border-style: solid; height: 50px;">
+                  <ion-input [(ngModel)]="newStudent.email" type="text" placeholder="Ej: Chambacú" style="--padding-start: 12px; --padding-end: 12px; --placeholder-color: #888; font-size: 1.1rem;"></ion-input>
+                </ion-item>
+              </td>
+              <td style="padding: 12px; text-align: center;">
+                <div style="display: flex; justify-content: center; gap: 12px;">
+                  <ion-button (click)="resetForm()" fill="outline" color="medium" style="height: 50px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; --background: #f8f9fa; --color: #495057; --border-color: #dee2e6;">
+                    CANCELAR
+                  </ion-button>
+                  <ion-button (click)="saveStudent()" color="success" style="height: 50px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; --background: #28a745; --color: white; --background-activated: #218838;">
+                    {{ editingId ? 'ACTUALIZAR' : 'GUARDAR' }}
+                  </ion-button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Tabla de estudiantes -->
+  <ion-card style="margin: 20px auto; max-width: 800px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
+    <ion-card-header>
+      <ion-card-title style="background-color: #7b5ed8; color: white; padding: 16px; text-align: center; font-size: 1.4rem; font-weight: bold;">
+        Lista de Estudiantes
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 1.1rem; color: #333;">
+          <thead>
+            <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+              <th style="padding: 12px; text-align: left;">Nombre</th>
+              <th style="padding: 12px; text-align: left;">Años</th>
+              <th style="padding: 12px; text-align: left;">Dirección</th>
+              <th style="padding: 12px; text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let student of students" style="border-bottom: 1px solid #dee2e6;">
+              <td style="padding: 12px;">{{ student.name }}</td>
+              <td style="padding: 12px;">{{ student.phone || 'N/A' }}</td>
+              <td style="padding: 12px;">{{ student.email || 'N/A' }}</td>
+              <td style="padding: 12px; text-align: center;">
+                <ion-button fill="clear" color="primary" (click)="editStudent(student)" style="--padding: 8px; width: 48px; height: 48px; --border-radius: 50%; --box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                  <ion-icon name="create" style="font-size: 1.4rem; color: #3498db;"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" color="danger" (click)="deleteStudent(student.id)" style="--padding: 8px; width: 48px; height: 48px; --border-radius: 50%; --box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                  <ion-icon name="trash" style="font-size: 1.4rem; color: #e74c3c;"></ion-icon>
+                </ion-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
